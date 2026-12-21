@@ -72,6 +72,7 @@ Lengths given in code points count Unicode code points, as OpenFGA's Go regular 
 These OpenFGA rules are not checked, so a condition can hold for input that OpenFGA rejects:
 
 - **Entrypoints and cycles.** `NewAndValidate` rejects relations that no tuple can ever satisfy (`hasEntrypoints`, `ErrNoEntrypoints`) and relations that resolve through a cycle (`HasCycle`, `ErrCycle`). Neither is checked.
+- **Byte length of rewrite references.** OpenFGA limits the relation a rewrite refers to (the relation of a computed userset, and the tupleset and the computed relation of a tuple-to-userset) to 50 bytes in UTF-8 (`openfga/api` `authzmodel.proto` `ObjectRelation.relation`, `max_bytes: 50`), while a relation name may have 50 code points. `ResolvableRewriteCondition` and `ValidAuthorizationModelCondition` therefore hold for a rewrite that refers to a relation whose name is longer than 50 bytes, such as one of 26 Cyrillic letters, and OpenFGA rejects that model.
 - **CEL expressions.** OpenFGA compiles each condition's expression (`EvaluableCondition.Compile`), so it must parse, type-check to `bool`, and use parameter names that are valid CEL identifiers. Only the expression's 512-byte limit is checked.
 - **Context values.** OpenFGA converts each context value to its parameter's type (`CastContextToTypedParameters`) and rejects control characters in context keys and string values (`ValidateStruct`). Only the context keys are checked.
 - **Server limits.** The maximum number of types per model (`MaxTypesPerAuthorizationModel`) and the maximum model size in bytes are server configuration, not part of the model.
@@ -91,7 +92,7 @@ These OpenFGA rules are not checked, so a condition can hold for input that Open
 ## Dependencies
 
 - [`Pure.Authorization.OpenFGA.Model.Abstractions`](https://github.com/kudima03/Pure.Authorization.OpenFGA.Model.Abstractions) 0.1.0-preview.0.2.0 — OpenFGA authorization model domain interfaces
-- [`Pure.Primitives.Bool.Operations`](https://github.com/kudima03/Pure.Primitives.Bool.Operations) 0.6.0 — `And`, `Or`, `Not`
-- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations) 1.8.0 — string equality and character conditions
-- [`Pure.Primitives.Number.Operations`](https://github.com/kudima03/Pure.Primitives.Number.Operations) 1.6.0 — length comparisons
-- [`Pure.Primitives.Char.Operations`](https://github.com/kudima03/Pure.Primitives.Char.Operations) 0.5.0 — control character detection
+- [`Pure.Primitives.Bool.Operations`](https://github.com/kudima03/Pure.Primitives.Bool.Operations) 1.0.0 — `And`, `Or`, `Not`
+- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations) 2.0.0 — string equality and character conditions
+- [`Pure.Primitives.Number.Operations`](https://github.com/kudima03/Pure.Primitives.Number.Operations) 2.0.0 — length comparisons
+- [`Pure.Primitives.Char.Operations`](https://github.com/kudima03/Pure.Primitives.Char.Operations) 1.0.0 — control character detection
