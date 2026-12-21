@@ -5,6 +5,12 @@ All notable changes to `Pure.Authorization.OpenFGA.Model.Conditions` are documen
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** Updated `Pure.Primitives.Bool.Operations` and `Pure.Primitives.Char.Operations` to 1.0.0, and `Pure.Primitives.Number.Operations` and `Pure.Primitives.String.Operations` to 2.0.0, so the package now resolves `Pure.Primitives` 4.1.0. The primitive and operation types they provide throw `NotSupportedException` from `Equals`, so compare their `BoolValue`, `NumberValue` or `TextValue` instead. The conditions of this package are evaluated the same way.
+
 ## [0.1.0-preview.0.2.0] — 2026-11-11
 
 ### Added
