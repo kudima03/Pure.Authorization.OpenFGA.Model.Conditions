@@ -248,6 +248,65 @@ public sealed record ValidAuthorizationModelConditionTests
     }
 
     [Fact]
+    public void TakesPositiveResultOnComputedRelationLongerThan50Bytes()
+    {
+        string relation = new('ж', 26);
+
+        IBool condition = new ValidAuthorizationModelCondition(
+            new ModelWithType(
+                Warden,
+                new FakeType(
+                    "note",
+                    new FakeRelation(relation, new FakeDirect(new FakeTypeForm("user"))),
+                    new FakeRelation("viewer", new FakeComputed(relation))
+                )
+            )
+        );
+
+        Assert.True(condition.BoolValue);
+    }
+
+    [Fact]
+    public void TakesPositiveResultOnTuplesetLongerThan50Bytes()
+    {
+        string tupleset = new('ж', 26);
+
+        IBool condition = new ValidAuthorizationModelCondition(
+            new ModelWithType(
+                Warden,
+                new FakeType(
+                    "note",
+                    new FakeRelation("owner", new FakeDirect(new FakeTypeForm("user"))),
+                    new FakeRelation(tupleset, new FakeDirect(new FakeTypeForm("note"))),
+                    new FakeRelation("viewer", new FakeFrom("owner", tupleset))
+                )
+            )
+        );
+
+        Assert.True(condition.BoolValue);
+    }
+
+    [Fact]
+    public void TakesPositiveResultOnRelationFromLongerThan50Bytes()
+    {
+        string relation = new('ж', 26);
+
+        IBool condition = new ValidAuthorizationModelCondition(
+            new ModelWithType(
+                Warden,
+                new FakeType(
+                    "note",
+                    new FakeRelation(relation, new FakeDirect(new FakeTypeForm("user"))),
+                    new FakeRelation("parent", new FakeDirect(new FakeTypeForm("note"))),
+                    new FakeRelation("viewer", new FakeFrom(relation, "parent"))
+                )
+            )
+        );
+
+        Assert.True(condition.BoolValue);
+    }
+
+    [Fact]
     public void TakesNegativeResultOnAssignableRelationWithoutTypes()
     {
         IBool condition = new ValidAuthorizationModelCondition(

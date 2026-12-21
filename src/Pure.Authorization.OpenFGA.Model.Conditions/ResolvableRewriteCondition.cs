@@ -29,6 +29,14 @@ namespace Pure.Authorization.OpenFGA.Model.Conditions;
 /// tuple-to-userset must be defined on at least one of the tupleset's directly related
 /// types) and <c>validateTypeRestrictions</c> (a tupleset relation must not be assignable
 /// from a subject set or a wildcard).
+/// <para>
+/// Not checked: OpenFGA limits the relation a rewrite refers to (the relation of a
+/// computed userset, and the tupleset and the computed relation of a tuple-to-userset) to
+/// 50 bytes in UTF-8, while a relation name may have 50 code points. A rewrite that
+/// refers to a relation whose name is longer than 50 bytes still holds here, and OpenFGA
+/// rejects it (<c>openfga/api</c> <c>openfga/v1/authzmodel.proto</c>,
+/// <c>ObjectRelation.relation</c>, <c>max_bytes: 50</c>).
+/// </para>
 /// </remarks>
 public sealed record ResolvableRewriteCondition : IBool
 {

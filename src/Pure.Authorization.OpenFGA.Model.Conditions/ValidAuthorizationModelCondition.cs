@@ -35,6 +35,14 @@ namespace Pure.Authorization.OpenFGA.Model.Conditions;
 /// <c>conditions</c> (<c>max_pairs: 25</c>); <c>openfga/api</c>
 /// <c>openfga/v1/authzmodel.proto</c>, <c>Condition.expression</c>
 /// (<c>max_bytes: 512</c>).
+/// <para>
+/// Not checked: OpenFGA limits the relation a rewrite refers to (the relation of a
+/// computed userset, and the tupleset and the computed relation of a tuple-to-userset) to
+/// 50 bytes in UTF-8, while a relation name may have 50 code points. A model whose
+/// rewrites refer to a relation whose name is longer than 50 bytes can hold here and
+/// still be rejected by OpenFGA (<c>openfga/api</c> <c>openfga/v1/authzmodel.proto</c>,
+/// <c>ObjectRelation.relation</c>, <c>max_bytes: 50</c>).
+/// </para>
 /// </remarks>
 public sealed record ValidAuthorizationModelCondition : IBool
 {
