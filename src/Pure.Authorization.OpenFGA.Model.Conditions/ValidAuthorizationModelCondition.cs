@@ -50,36 +50,27 @@ public sealed record ValidAuthorizationModelCondition : IBool
             new SupportedSchemaVersionCondition(_model.SchemaVersion),
             new NotEmptyCondition<ITypeDefinition>(_model.Types),
             new UniqueTypeNamesCondition(_model),
-            new AllCondition<ITypeDefinition>(
-                _model.Types,
-                type => new And(
-                    new ValidTypeNameCondition(type.Name),
-                    new UniqueRelationNamesCondition(type),
-                    new AllCondition<IRelationDefinition>(
-                        type.Relations,
-                        relation => new And(
-                            new ValidRelationNameCondition(relation.Name),
-                            new ResolvableRewriteCondition(_model, type, relation),
-                            new ValidTypeRestrictionsCondition(_model, relation)
-                        )
-                    )
-                )
-            ),
+            new AllCondition<ITypeDefinition>(_model.Types, type => new And(
+                new ValidTypeNameCondition(type.Name),
+                new UniqueRelationNamesCondition(type),
+                new AllCondition<IRelationDefinition>(type.Relations, relation => new And(
+                    new ValidRelationNameCondition(relation.Name),
+                    new ResolvableRewriteCondition(_model, type, relation),
+                    new ValidTypeRestrictionsCondition(_model, relation)
+                ))
+            )),
             new LessThanOrEqualCondition<int>(
                 new ItemCount<ICondition>(_model.Conditions),
                 new Int(25)
             ),
             new UniqueConditionNamesCondition(_model),
-            new AllCondition<ICondition>(
-                _model.Conditions,
-                condition => new And(
-                    new ValidConditionNameCondition(condition.Name),
-                    new LessThanOrEqualCondition<int>(
-                        new Utf8ByteLength(condition.Expression),
-                        new Int(512)
-                    ),
-                    new ValidConditionParametersCondition(condition)
-                )
-            )
+            new AllCondition<ICondition>(_model.Conditions, condition => new And(
+                new ValidConditionNameCondition(condition.Name),
+                new LessThanOrEqualCondition<int>(
+                    new Utf8ByteLength(condition.Expression),
+                    new Int(512)
+                ),
+                new ValidConditionParametersCondition(condition)
+            ))
         ).BoolValue;
 }
